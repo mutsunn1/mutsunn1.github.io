@@ -3,9 +3,11 @@ title: "写作与发布工作流：Markdown 封面与 Frontmatter 指南"
 description: "一篇写给未来的自己的速查手册：如何在几分钟内新建文章、切换杂志封面主题、预览草稿并自动部署上线。"
 pubDate: 2026-12-03
 category: "笔记"
-tags: ["Astro", "Markdown", "工作流"]
+tags: ["AI生成", "Astro", "Markdown", "工作流"]
 coverTheme: "sage"
 coverSubtitle: "Editorial Writing Guide"
+aiGenerated: true
+aiModel: "Gemini 4 Neon"
 ---
 
 好的博客系统应该让「写一篇新文章」这件事毫无摩擦。基于 Astro 的 Content Collections，所有文章都存放在 `src/content/blog/` 目录下，使用标准 Markdown 编写。
@@ -25,8 +27,13 @@ coverTheme: "amber"
 coverSubtitle: "Issue Subtitle"
 featured: false
 draft: false
+# 若文章包含由 LLM 生成的内容，需同时开启以下字段并在 tags 中保留 "AI生成"
+aiGenerated: false
+aiModel: ""
 ---
 ```
+
+> **内容透明规范**：所有由大语言模型（LLM）生成的文章，必须在 Frontmatter 中设置 `aiGenerated: true`、在 `aiModel` 填写具体模型名称（如 `"Gemini 4 Neon"`），并在 `tags` 中加入 `"AI生成"`。构建期会自动校验，未填写模型名称或缺少标签将无法通过构建。
 
 ## 内置封面主题色
 

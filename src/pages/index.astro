@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CoverArt from '../components/CoverArt.astro';
 import PostCard from '../components/PostCard.astro';
+import AiBadge from '../components/AiBadge.astro';
 import { SITE } from '../site.config';
 import {
   estimateReadingTime,
@@ -59,6 +60,9 @@ const categories = Array.from(categoryCounts.entries());
             <div>
               <div class="meta-row">
                 <span class="category-pill">{featuredPost.data.category}</span>
+                {featuredPost.data.aiGenerated && featuredPost.data.aiModel && (
+                  <AiBadge model={featuredPost.data.aiModel} />
+                )}
                 <span>·</span>
                 <time datetime={featuredPost.data.pubDate.toISOString()}>
                   {formatDateCN(featuredPost.data.pubDate)}

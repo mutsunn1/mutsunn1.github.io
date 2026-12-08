@@ -2,6 +2,7 @@
 import type { BlogPost } from '../utils/posts';
 import { estimateReadingTime, formatDateShort } from '../utils/posts';
 import CoverArt from './CoverArt.astro';
+import AiBadge from './AiBadge.astro';
 
 interface Props {
   post: BlogPost;
@@ -29,6 +30,9 @@ const issueLabel = `NO. ${String(issueNumber).padStart(2, '0')}`;
     <div class="card-content">
       <div class="meta-row">
         <span class="category-pill">{post.data.category}</span>
+        {post.data.aiGenerated && post.data.aiModel && (
+          <AiBadge model={post.data.aiModel} compact />
+        )}
         <span>·</span>
         <span>{readingTime} 分钟阅读</span>
       </div>
@@ -41,7 +45,7 @@ const issueLabel = `NO. ${String(issueNumber).padStart(2, '0')}`;
           {formatDateShort(post.data.pubDate)}
         </time>
         <div class="tag-list">
-          {post.data.tags.slice(0, 2).map((tag) => (
+          {post.data.tags.slice(0, 3).map((tag) => (
             <span class="tag-chip">#{tag}</span>
           ))}
         </div>

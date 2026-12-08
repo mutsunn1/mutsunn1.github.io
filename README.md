@@ -28,8 +28,12 @@ coverTheme: "terracotta"
 coverSubtitle: "Editorial Note"
 featured: false
 draft: false
+aiGenerated: false # 若为 LLM 生成内容请设为 true，并在 tags 中包含 "AI生成"
+aiModel: ""        # aiGenerated 为 true 时必填，如 "Gemini 4 Neon"
 ---
 ```
+
+> 站点在 `src/content.config.ts` 中内置了构建期强校验：凡是 `aiGenerated: true` 的文章，必须同时标注 `aiModel` 并在 `tags` 中包含 `"AI生成"`，否则构建会自动拦截。
 
 2. 本地预览：
 

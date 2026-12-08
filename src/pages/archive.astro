@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import AiBadge from '../components/AiBadge.astro';
 import { formatDateShort, getPublishedPosts } from '../utils/posts';
 
 const posts = await getPublishedPosts();
@@ -35,7 +36,12 @@ const years = Array.from(grouped.entries()).sort((a, b) => b[0] - a[0]);
                   {formatDateShort(post.data.pubDate)}
                 </time>
                 <span class="archive-post-title">{post.data.title}</span>
-                <span class="category-pill">{post.data.category}</span>
+                <span class="archive-badges">
+                  {post.data.aiGenerated && post.data.aiModel && (
+                    <AiBadge model={post.data.aiModel} compact />
+                  )}
+                  <span class="category-pill">{post.data.category}</span>
+                </span>
               </a>
             </li>
           ))}

@@ -3,9 +3,11 @@ title: "静态博客的隐私防护清单：如何避免泄露真实信息"
 description: "从 Git 提交邮箱、构建产物 sourcemap、图片 EXIF 元数据到第三方统计脚本，梳理搭建 GitHub Pages 博客时容易忽略的隐私细节。"
 pubDate: 2026-12-06
 category: "技术"
-tags: ["隐私", "Git", "GitHub Pages"]
+tags: ["AI生成", "隐私", "Git", "GitHub Pages"]
 coverTheme: "cobalt"
 coverSubtitle: "Privacy-First Engineering"
+aiGenerated: true
+aiModel: "Gemini 4 Neon"
 ---
 
 公开写博客并不意味着必须把个人隐私一起暴露在互联网上。很多时候，真实信息并不是写在文章正文里的，而是藏在 **Git 提交记录**、**构建产物** 或 **图片元数据** 中。

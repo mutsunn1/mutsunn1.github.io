@@ -3,10 +3,12 @@ title: "你好，新的数字杂志"
 description: "用 Astro 与 GitHub Pages 搭起一个干净、轻量、卡片杂志风格的个人空间。这里不急着追赶热搜，只留下值得反复翻看的笔记与思考。"
 pubDate: 2026-12-08
 category: "随笔"
-tags: ["开篇", "博客", "排版"]
+tags: ["AI生成", "开篇", "博客", "排版"]
 coverTheme: "terracotta"
 coverSubtitle: "First Issue · Digital Print"
 featured: true
+aiGenerated: true
+aiModel: "Gemini 4 Neon"
 ---
 
 欢迎来到这座安静的小站。

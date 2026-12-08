@@ -9,13 +9,23 @@ export async function GET(context: APIContext) {
     title: SITE.title,
     description: SITE.description,
     site: context.site ?? SITE.url,
-    items: posts.map((post) => ({
-      title: post.data.title,
-      pubDate: post.data.pubDate,
-      description: post.data.description,
-      categories: [post.data.category, ...post.data.tags],
-      link: `/posts/${post.id}/`,
-    })),
+    items: posts.map((post) => {
+      const aiPrefix =
+        post.data.aiGenerated && post.data.aiModel
+          ? `[AI 生成 · ${post.data.aiModel}] `
+          : '';
+      const extraCategories =
+        post.data.aiGenerated && post.data.aiModel
+          ? [`Model: ${post.data.aiModel}`]
+          : [];
+      return {
+        title: post.data.title,
+        pubDate: post.data.pubDate,
+        description: `${aiPrefix}${post.data.description}`,
+        categories: [post.data.category, ...post.data.tags, ...extraCategories],
+        link: `/posts/${post.id}/`,
+      };
+    }),
     customData: `<language>${SITE.lang}</language>`,
   });
 }

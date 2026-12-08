@@ -3,9 +3,11 @@ title: "为什么我偏爱静态站点：轻快、可控与长久留存"
 description: "在动态内容平台不断改版与算法推荐的时代，回归纯文本 Markdown 与静态 HTML 是一种令人安心的技术选择。"
 pubDate: 2026-11-29
 category: "设计"
-tags: ["静态网站", "极简", "长期主义"]
+tags: ["AI生成", "静态网站", "极简", "长期主义"]
 coverTheme: "amber"
 coverSubtitle: "Built to Outlast"
+aiGenerated: true
+aiModel: "Gemini 4 Neon"
 ---
 
 每隔几年，互联网上总会有一批流行一时的内容平台改版、收费，甚至停止服务。写在其中的文章要么难以导出，要么在迁移时丢失排版与图片。
