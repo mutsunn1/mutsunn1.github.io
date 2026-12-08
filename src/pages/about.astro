@@ -1,0 +1,42 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../site.config';
+---
+
+<BaseLayout title="关于" description={`关于 ${SITE.title} 与写作原则。`}>
+  <div class="container page-shell">
+    <h1 class="page-title">关于本站</h1>
+    <p class="page-subtitle">一个安静、轻量、无追踪的个人数字杂志。</p>
+
+    <div class="about-card prose">
+      <p>
+        你好，这里是 <strong>{SITE.title}</strong>，由{' '}
+        <a href={SITE.githubUrl} target="_blank" rel="noopener noreferrer">
+          @{SITE.author}
+        </a>{' '}
+        维护。
+      </p>
+
+      <p>
+        这里主要记录日常折腾的工具、技术笔记、阅读摘录，以及一些零散的观察与思考。内容以
+        Markdown 编写，通过 Astro 静态构建，并托管于 GitHub Pages。
+      </p>
+
+      <h2>设计原则</h2>
+      <ul>
+        <li><strong>专注内容</strong>：卡片杂志式排版，兼顾亮色与暗色阅读体验。</li>
+        <li><strong>零外部追踪</strong>：不引入任何统计脚本、广告或第三方字体 CDN。</li>
+        <li><strong>隐私优先</strong>：仅公开站点内容与 GitHub 标识，不包含多余个人信息。</li>
+      </ul>
+
+      <h2>订阅与联系</h2>
+      <p>
+        可以通过 <a href="/rss.xml">RSS 订阅</a> 获取最新更新，或在{' '}
+        <a href={SITE.githubUrl} target="_blank" rel="noopener noreferrer">
+          GitHub
+        </a>{' '}
+        上找到公开项目。
+      </p>
+    </div>
+  </div>
+</BaseLayout>

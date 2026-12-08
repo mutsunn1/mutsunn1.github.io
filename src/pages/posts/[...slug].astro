@@ -1,0 +1,161 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CoverArt from '../../components/CoverArt.astro';
+import {
+  estimateReadingTime,
+  formatDateCN,
+  getPublishedPosts,
+  type BlogPost,
+} from '../../utils/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return posts.map((post, index) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      issueNumber: posts.length - index,
+      prevPost: posts[index + 1] ?? null,
+      nextPost: posts[index - 1] ?? null,
+    },
+  }));
+}
+
+interface Props {
+  post: BlogPost;
+  issueNumber: number;
+  prevPost: BlogPost | null;
+  nextPost: BlogPost | null;
+}
+
+const { post, issueNumber, prevPost, nextPost } = Astro.props;
+const { Content, headings } = await render(post);
+const readingTime = estimateReadingTime(post.body);
+const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+const issueLabel = `NO. ${String(issueNumber).padStart(2, '0')}`;
+---
+
+<BaseLayout
+  title={post.data.title}
+  description={post.data.description}
+  type="article"
+>
+  <article class="container">
+    <header class="article-header">
+      <a class="back-link" href="/">← 返回精选杂志</a>
+
+      <div class="meta-row">
+        <span class="category-pill">{post.data.category}</span>
+        <span>·</span>
+        <time datetime={post.data.pubDate.toISOString()}>
+          {formatDateCN(post.data.pubDate)}
+        </time>
+        <span>·</span>
+        <span>{readingTime} 分钟阅读</span>
+        {post.data.updatedDate && (
+          <>
+            <span>·</span>
+            <span>更新于 {formatDateCN(post.data.updatedDate)}</span>
+          </>
+        )}
+      </div>
+
+      <h1 class="article-title">{post.data.title}</h1>
+      <p class="article-lead">{post.data.description}</p>
+
+      {post.data.tags.length > 0 && (
+        <div class="tag-list">
+          {post.data.tags.map((tag) => (
+            <span class="tag-chip">#{tag}</span>
+          ))}
+        </div>
+      )}
+    </header>
+
+    <div class="article-cover-wrap">
+      <CoverArt
+        cover={post.data.cover}
+        alt={post.data.coverAlt ?? post.data.title}
+        theme={post.data.coverTheme}
+        category={post.data.category}
+        subtitle={post.data.coverSubtitle ?? post.data.category}
+        issueLabel={issueLabel}
+      />
+    </div>
+
+    <div class:list={['article-layout', { 'no-toc': tocHeadings.length < 2 }]}>
+      <div class="prose">
+        <Content />
+      </div>
+
+      {tocHeadings.length >= 2 && (
+        <aside class="toc-sidebar" aria-label="文章目录">
+          <p class="toc-title">目录大纲</p>
+          <ul class="toc-list">
+            {tocHeadings.map((h) => (
+              <li class={`toc-item depth-${h.depth}`}>
+                <a href={`#${h.slug}`}>{h.text}</a>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      )}
+    </div>
+
+    {(prevPost || nextPost) && (
+      <nav class="post-nav" aria-label="文章翻页">
+        {prevPost ? (
+          <a class="post-nav-card prev" href={`/posts/${prevPost.id}/`}>
+            <span class="post-nav-label">← 上一篇</span>
+            <span class="post-nav-title">{prevPost.data.title}</span>
+          </a>
+        ) : (
+          <div />
+        )}
+
+        {nextPost ? (
+          <a class="post-nav-card next" href={`/posts/${nextPost.id}/`}>
+            <span class="post-nav-label">下一篇 →</span>
+            <span class="post-nav-title">{nextPost.data.title}</span>
+          </a>
+        ) : (
+          <div />
+        )}
+      </nav>
+    )}
+  </article>
+</BaseLayout>
+
+<script is:inline>
+  (() => {
+    const blocks = document.querySelectorAll('.prose pre.astro-code');
+    blocks.forEach((pre) => {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'code-wrapper';
+      pre.parentNode?.insertBefore(wrapper, pre);
+      wrapper.appendChild(pre);
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'copy-code-btn';
+      btn.textContent = '复制';
+      btn.addEventListener('click', async () => {
+        const text = pre.textContent || '';
+        try {
+          await navigator.clipboard.writeText(text);
+          btn.textContent = '已复制';
+          setTimeout(() => {
+            btn.textContent = '复制';
+          }, 1600);
+        } catch {
+          btn.textContent = '复制失败';
+          setTimeout(() => {
+            btn.textContent = '复制';
+          }, 1600);
+        }
+      });
+      wrapper.appendChild(btn);
+    });
+  })();
+</script>

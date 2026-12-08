@@ -1,0 +1,131 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CoverArt from '../components/CoverArt.astro';
+import PostCard from '../components/PostCard.astro';
+import { SITE } from '../site.config';
+import {
+  estimateReadingTime,
+  formatDateCN,
+  getPublishedPosts,
+} from '../utils/posts';
+
+const allPosts = await getPublishedPosts();
+const featuredPost =
+  allPosts.find((p) => p.data.featured) ?? allPosts[0];
+const gridPosts = featuredPost
+  ? allPosts.filter((p) => p.id !== featuredPost.id)
+  : [];
+
+// Assign issue numbers chronologically (oldest = 1)
+const issueMap = new Map<string, number>();
+[...allPosts].reverse().forEach((post, idx) => {
+  issueMap.set(post.id, idx + 1);
+});
+
+const categoryCounts = new Map<string, number>();
+for (const post of gridPosts) {
+  const cat = post.data.category;
+  categoryCounts.set(cat, (categoryCounts.get(cat) ?? 0) + 1);
+}
+const categories = Array.from(categoryCounts.entries());
+---
+
+<BaseLayout>
+  <div class="container">
+    <section class="masthead-intro">
+      <div>
+        <div class="masthead-kicker">Editorial Journal · {allPosts.length} Issues</div>
+        <h1 class="masthead-heading">{SITE.title}</h1>
+      </div>
+      <p class="masthead-desc">{SITE.description}</p>
+    </section>
+
+    {featuredPost && (
+      <section class="featured-section" aria-label="封面精选">
+        <a class="featured-card" href={`/posts/${featuredPost.id}/`}>
+          <div class="featured-media">
+            <span class="featured-badge">封面精选 · Featured</span>
+            <CoverArt
+              cover={featuredPost.data.cover}
+              alt={featuredPost.data.coverAlt ?? featuredPost.data.title}
+              theme={featuredPost.data.coverTheme}
+              category={featuredPost.data.category}
+              subtitle={featuredPost.data.coverSubtitle ?? featuredPost.data.category}
+              issueLabel={`NO. ${String(issueMap.get(featuredPost.id) ?? 1).padStart(2, '0')}`}
+            />
+          </div>
+
+          <div class="featured-body">
+            <div>
+              <div class="meta-row">
+                <span class="category-pill">{featuredPost.data.category}</span>
+                <span>·</span>
+                <time datetime={featuredPost.data.pubDate.toISOString()}>
+                  {formatDateCN(featuredPost.data.pubDate)}
+                </time>
+                <span>·</span>
+                <span>{estimateReadingTime(featuredPost.body)} 分钟阅读</span>
+              </div>
+
+              <h2 class="featured-title">{featuredPost.data.title}</h2>
+              <p class="featured-excerpt">{featuredPost.data.description}</p>
+            </div>
+
+            <div class="featured-footer">
+              <div class="tag-list">
+                {featuredPost.data.tags.slice(0, 3).map((tag) => (
+                  <span class="tag-chip">#{tag}</span>
+                ))}
+              </div>
+              <span class="read-more">阅读全文 →</span>
+            </div>
+          </div>
+        </a>
+      </section>
+    )}
+
+    <section aria-label="全部文章">
+      <div class="section-bar">
+        <h2 class="section-title">最新刊载</h2>
+        {categories.length > 0 && (
+          <div class="filter-pills" role="tablist" aria-label="按分类筛选">
+            <button class="filter-pill active" type="button" data-filter="all">
+              全部<span class="filter-count">{gridPosts.length}</span>
+            </button>
+            {categories.map(([cat, count]) => (
+              <button class="filter-pill" type="button" data-filter={cat}>
+                {cat}<span class="filter-count">{count}</span>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div class="cards-grid" id="posts-grid">
+        {gridPosts.map((post) => (
+          <PostCard post={post} issueNumber={issueMap.get(post.id) ?? 1} />
+        ))}
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<script is:inline>
+  (() => {
+    const buttons = Array.from(document.querySelectorAll('.filter-pill'));
+    const cards = Array.from(document.querySelectorAll('#posts-grid .post-card'));
+    if (!buttons.length || !cards.length) return;
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-filter') || 'all';
+        buttons.forEach((b) => b.classList.toggle('active', b === btn));
+        cards.forEach((card) => {
+          const cat = card.getAttribute('data-category');
+          const match = target === 'all' || cat === target;
+          card.classList.toggle('is-hidden', !match);
+        });
+      });
+    });
+  })();
+</script>

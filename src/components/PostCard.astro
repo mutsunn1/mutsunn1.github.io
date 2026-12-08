@@ -1,0 +1,51 @@
+---
+import type { BlogPost } from '../utils/posts';
+import { estimateReadingTime, formatDateShort } from '../utils/posts';
+import CoverArt from './CoverArt.astro';
+
+interface Props {
+  post: BlogPost;
+  issueNumber: number;
+}
+
+const { post, issueNumber } = Astro.props;
+const readingTime = estimateReadingTime(post.body);
+const issueLabel = `NO. ${String(issueNumber).padStart(2, '0')}`;
+---
+
+<article class="post-card" data-category={post.data.category}>
+  <a href={`/posts/${post.id}/`} style="display:flex;flex-direction:column;height:100%;">
+    <div class="card-cover">
+      <CoverArt
+        cover={post.data.cover}
+        alt={post.data.coverAlt ?? post.data.title}
+        theme={post.data.coverTheme}
+        category={post.data.category}
+        subtitle={post.data.coverSubtitle ?? post.data.category}
+        issueLabel={issueLabel}
+      />
+    </div>
+
+    <div class="card-content">
+      <div class="meta-row">
+        <span class="category-pill">{post.data.category}</span>
+        <span>·</span>
+        <span>{readingTime} 分钟阅读</span>
+      </div>
+
+      <h3 class="card-title">{post.data.title}</h3>
+      <p class="card-excerpt">{post.data.description}</p>
+
+      <div class="card-footer">
+        <time datetime={post.data.pubDate.toISOString()}>
+          {formatDateShort(post.data.pubDate)}
+        </time>
+        <div class="tag-list">
+          {post.data.tags.slice(0, 2).map((tag) => (
+            <span class="tag-chip">#{tag}</span>
+          ))}
+        </div>
+      </div>
+    </div>
+  </a>
+</article>

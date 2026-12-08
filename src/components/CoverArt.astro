@@ -1,0 +1,182 @@
+---
+import type { CoverTheme } from '../content.config';
+
+interface Props {
+  cover?: string;
+  alt: string;
+  theme?: CoverTheme;
+  category?: string;
+  subtitle?: string;
+  issueLabel?: string;
+}
+
+const {
+  cover,
+  alt,
+  theme = 'terracotta',
+  category = 'ESSAY',
+  subtitle = 'Editorial Edition',
+  issueLabel = 'NO. 01',
+} = Astro.props;
+
+const palettes: Record<
+  CoverTheme,
+  { bg1: string; bg2: string; shape1: string; shape2: string; accent: string; ink: string }
+> = {
+  terracotta: {
+    bg1: '#231815',
+    bg2: '#592B1E',
+    shape1: '#D66343',
+    shape2: '#F2B880',
+    accent: '#FAF3E8',
+    ink: '#FAF3E8',
+  },
+  cobalt: {
+    bg1: '#101B2D',
+    bg2: '#1D3C6A',
+    shape1: '#4D8AF0',
+    shape2: '#93C5FD',
+    accent: '#EFF6FF',
+    ink: '#EFF6FF',
+  },
+  sage: {
+    bg1: '#14221C',
+    bg2: '#27473A',
+    shape1: '#65A382',
+    shape2: '#C7E2CF',
+    accent: '#F1F8F4',
+    ink: '#F1F8F4',
+  },
+  amber: {
+    bg1: '#231A0F',
+    bg2: '#5B3F17',
+    shape1: '#E09F3E',
+    shape2: '#F5D58E',
+    accent: '#FFF9EC',
+    ink: '#FFF9EC',
+  },
+  slate: {
+    bg1: '#17191E',
+    bg2: '#313744',
+    shape1: '#7B879D',
+    shape2: '#CBD5E1',
+    accent: '#F8FAFC',
+    ink: '#F8FAFC',
+  },
+  plum: {
+    bg1: '#201325',
+    bg2: '#4A2557',
+    shape1: '#B06AB3',
+    shape2: '#E9C2EC',
+    accent: '#FDF4FF',
+    ink: '#FDF4FF',
+  },
+};
+
+const p = palettes[theme] ?? palettes.terracotta;
+const gradId = `grad-${theme}-${Math.abs(
+  Array.from(alt + subtitle).reduce((acc, ch) => (acc * 31 + ch.charCodeAt(0)) | 0, 7)
+)}`;
+---
+
+{cover ? (
+  <img src={cover} alt={alt} loading="lazy" decoding="async" />
+) : (
+  <svg
+    class="cover-art"
+    viewBox="0 0 800 500"
+    preserveAspectRatio="xMidYMid slice"
+    role="img"
+    aria-label={alt}
+    xmlns="http://www.w3.org/2000/svg"
+  >
+    <defs>
+      <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color={p.bg1} />
+        <stop offset="100%" stop-color={p.bg2} />
+      </linearGradient>
+      <pattern id={`${gradId}-grid`} width="40" height="40" patternUnits="userSpaceOnUse">
+        <path d="M 40 0 L 0 0 0 40" fill="none" stroke={p.accent} stroke-opacity="0.08" stroke-width="1" />
+      </pattern>
+    </defs>
+
+    <rect width="800" height="500" fill={`url(#${gradId})`} />
+    <rect width="800" height="500" fill={`url(#${gradId}-grid)`} />
+
+    {theme === 'terracotta' && (
+      <g>
+        <circle cx="620" cy="140" r="190" fill={p.shape1} fill-opacity="0.34" />
+        <circle cx="570" cy="270" r="120" fill={p.shape2} fill-opacity="0.22" />
+        <rect x="70" y="95" width="220" height="220" rx="110" stroke={p.shape2} stroke-opacity="0.35" stroke-width="2" fill="none" />
+        <path d="M 430 430 Q 560 280 760 360" stroke={p.accent} stroke-opacity="0.35" stroke-width="2" fill="none" />
+      </g>
+    )}
+
+    {theme === 'cobalt' && (
+      <g>
+        <rect x="460" y="60" width="280" height="280" rx="28" fill={p.shape1} fill-opacity="0.28" transform="rotate(12 600 200)" />
+        <rect x="520" y="140" width="190" height="190" rx="22" stroke={p.shape2} stroke-opacity="0.45" stroke-width="2" fill="none" transform="rotate(-8 615 235)" />
+        <circle cx="210" cy="360" r="115" fill={p.shape2} fill-opacity="0.14" />
+      </g>
+    )}
+
+    {theme === 'sage' && (
+      <g>
+        <ellipse cx="600" cy="230" rx="220" ry="145" fill={p.shape1} fill-opacity="0.3" transform="rotate(-18 600 230)" />
+        <circle cx="480" cy="145" r="88" stroke={p.shape2} stroke-opacity="0.45" stroke-width="2" fill="none" />
+        <path d="M 60 390 C 240 290, 440 440, 740 270" stroke={p.shape2} stroke-opacity="0.4" stroke-width="2.5" fill="none" />
+      </g>
+    )}
+
+    {theme === 'amber' && (
+      <g>
+        <polygon points="560,60 760,380 390,380" fill={p.shape1} fill-opacity="0.28" />
+        <circle cx="620" cy="180" r="95" fill={p.shape2} fill-opacity="0.22" />
+        <line x1="64" y1="360" x2="736" y2="360" stroke={p.accent} stroke-opacity="0.28" stroke-width="1.5" />
+      </g>
+    )}
+
+    {theme === 'slate' && (
+      <g>
+        <rect x="470" y="70" width="110" height="340" rx="55" fill={p.shape1} fill-opacity="0.28" />
+        <rect x="605" y="120" width="110" height="290" rx="55" fill={p.shape2} fill-opacity="0.18" />
+        <circle cx="195" cy="195" r="90" stroke={p.shape2} stroke-opacity="0.35" stroke-width="2" fill="none" />
+      </g>
+    )}
+
+    {theme === 'plum' && (
+      <g>
+        <circle cx="590" cy="210" r="175" fill={p.shape1} fill-opacity="0.28" />
+        <circle cx="490" cy="300" r="110" fill={p.shape2} fill-opacity="0.18" />
+        <rect x="92" y="102" width="180" height="180" stroke={p.shape2} stroke-opacity="0.32" stroke-width="1.8" fill="none" transform="rotate(14 182 192)" />
+      </g>
+    )}
+
+    <!-- Editorial Frame & Typography Stamp -->
+    <rect x="28" y="28" width="744" height="444" rx="18" fill="none" stroke={p.accent} stroke-opacity="0.22" stroke-width="1.5" />
+    <text
+      x="56"
+      y="78"
+      fill={p.ink}
+      fill-opacity="0.78"
+      font-size="16"
+      font-weight="600"
+      letter-spacing="3"
+      font-family="ui-monospace, SFMono-Regular, Menlo, monospace"
+    >
+      {issueLabel} · {category.toUpperCase()}
+    </text>
+    <text
+      x="56"
+      y="436"
+      fill={p.ink}
+      fill-opacity="0.88"
+      font-size="24"
+      font-weight="600"
+      letter-spacing="0.5"
+      font-family="Georgia, serif"
+    >
+      {subtitle}
+    </text>
+  </svg>
+)}
